@@ -7,4 +7,12 @@
     Require all denied
 </Files>
 
+# robots.txt lets crawlers fetch these so pages render, but the JSON is not
+# a page. Not article.php: it serves /learn/* for posts newer than the build.
+<IfModule mod_headers.c>
+    <FilesMatch "^(posts|services|work|products)\.php$">
+        Header set X-Robots-Tag "noindex"
+    </FilesMatch>
+</IfModule>
+
 Options -Indexes

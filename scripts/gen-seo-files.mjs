@@ -54,6 +54,16 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
 
+# Except the read endpoints public pages render from. Google renders with
+# JavaScript, and a blocked fetch made every /learn article boot into "We
+# couldn't find that article" - Search Console reported each one as a soft
+# 404. The longer Allow path wins over the Disallow above. The JSON itself
+# is kept out of the index by an X-Robots-Tag in api/.htaccess.
+Allow: /api/posts.php
+Allow: /api/services.php
+Allow: /api/work.php
+Allow: /api/products.php
+
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
