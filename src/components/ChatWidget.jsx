@@ -220,7 +220,7 @@ const ChatWidget = () => {
         </span>
         <span className="arkin-launcher-label">
           <strong>Ask Arkin</strong>
-          <em>Usually replies instantly</em>
+          <em>Your AI guide · online 24/7</em>
         </span>
       </button>
 

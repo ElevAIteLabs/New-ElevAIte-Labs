@@ -717,7 +717,6 @@ html {
   width: auto;
   object-fit: contain;
   object-position: bottom;
-  animation: arkinFloat 5s ease-in-out infinite;
   filter: drop-shadow(0 32px 48px rgba(0, 0, 0, 0.18));
   transform-origin: bottom center;
   transition: transform 0.4s ease;
@@ -725,6 +724,56 @@ html {
 
 .arkin-hero-img:hover {
   transform: scale(1.03) translateY(-6px);
+}
+
+/* Holds the still and the video in one box, so the video covers the image
+   exactly at every breakpoint. The float lives here rather than on the image
+   so both layers move together and the swap cannot jump. It animates `top`,
+   not `transform`: a transform makes this box an isolated group, and the
+   video's multiply blend then has nothing to blend with but transparency -
+   its white background shows as a box. */
+.arkin-hero-figure {
+  position: relative;
+  top: 0;
+  line-height: 0;
+  animation: arkinFigureFloat 5s ease-in-out infinite;
+}
+
+@keyframes arkinFigureFloat {
+  0%,
+  100% {
+    top: 0;
+  }
+
+  50% {
+    top: -14px;
+  }
+}
+
+/* The clip is rendered on the hero's #FAF9F6, so multiply drops that
+   background out against the page and keeps the glow showing through. */
+.arkin-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.arkin-hero-figure.is-playing .arkin-hero-video {
+  opacity: 1;
+}
+
+/* A hard swap, not a cross-fade: the clip's first frame is this pose, so the
+   cut is invisible, whereas any fade shows two poses at once once he moves.
+   !important because the entrance in useSiteEffects writes inline opacity
+   and transition onto this image. */
+.arkin-hero-figure.is-playing .arkin-hero-img {
+  opacity: 0 !important;
+  transition: none !important;
 }
 
 @keyframes arkinFloat {
@@ -2934,18 +2983,14 @@ body[data-services="minimal"] .svc-row:hover .svc-arrow {
 
 .kredoo-iframe-wrap {
   position: relative;
-  height: 480px;
   overflow: hidden;
 }
 
-.kredoo-iframe {
-  width: 167%;
-  height: 800px;
-  border: none;
+.kredoo-shot {
   display: block;
-  transform: scale(0.6);
-  transform-origin: top left;
-  pointer-events: none;
+  width: 100%;
+  height: auto;
+  background: #fff;
 }
 
 .kredoo-iframe-overlay {
@@ -4494,7 +4539,7 @@ body[data-services="minimal"] .svc-row:hover .svc-arrow {
     border-color: var(--accent) !important;
   }
 
-  .arkin-hero-img,
+  .arkin-hero-figure,
   .arkin-char,
   .arkin-glow,
   .arkin-svc-img,

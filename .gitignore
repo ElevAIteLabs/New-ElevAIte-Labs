@@ -58,3 +58,6 @@ deploy.zip
 
 # Search Console / Analytics exports - business data, not for a public repo
 analytics/
+
+# Sales outreach: prospect lists and client quotations - never for a public repo
+outreach/

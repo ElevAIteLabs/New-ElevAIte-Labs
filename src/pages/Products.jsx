@@ -2,6 +2,63 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import QuizModal from '../components/QuizModal';
 import MediaOrTile from '../components/MediaOrTile';
+import { SITE_URL } from '../seo/siteMeta';
+
+/**
+ * Kredoo questions as buyers phrase them to search and AI assistants. Answers
+ * lead with the direct answer and only repeat what the flagship section
+ * already claims, which in turn follows kredoo.in. Prices are left out: the
+ * launch offer on kredoo.in/pricing is time-boxed, and a stale price here
+ * outlives it. The 14-day trial is stable, so that is stated.
+ */
+const FAQS = [
+  {
+    q: 'What is Kredoo?',
+    a: 'Kredoo is a sales CRM built by ElevAIte Labs for Indian sales teams. It auto-captures leads from Meta and Google Ads, follows up on WhatsApp, email and SMS through built-in automations, and puts the pipeline, a shared inbox, booking links and lead scoring in one workspace.',
+  },
+  {
+    q: 'Can Kredoo capture leads from Meta and Google Ads automatically?',
+    a: 'Yes. Connect Meta (Facebook and Instagram) and Google Ads once, and new leads land in the Kredoo pipeline within seconds. A follow-up can go out on WhatsApp the moment a lead arrives, so no enquiry waits for someone to copy it across from an ad dashboard.',
+  },
+  {
+    q: 'Does Kredoo work with WhatsApp?',
+    a: 'Yes. Kredoo is an official Meta Tech Provider and runs on the WhatsApp Cloud API with your own business number, connected in one click. Instagram DMs and comment-to-DM automation sit in the same shared inbox.',
+  },
+  {
+    q: 'How is Kredoo different from Zoho CRM or HubSpot?',
+    a: 'Kredoo is narrower and built around how Indian sales teams sell: ad leads, WhatsApp and fast first replies. Our comparison guide covers where Zoho or HubSpot is the better choice.',
+  },
+  {
+    q: 'Can I try Kredoo before paying?',
+    a: 'Yes. Kredoo comes with a 14-day free trial, no credit card needed, and you can sign up at kredoo.in without talking to sales. Basic setup takes about five minutes.',
+  },
+];
+
+const PRODUCT_SCHEMAS = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': 'https://kredoo.in/#software',
+    name: 'Kredoo',
+    alternateName: 'Kredoo CRM',
+    url: 'https://kredoo.in',
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'CRM',
+    operatingSystem: 'Web',
+    description: 'A sales CRM for Indian sales teams that auto-captures Meta and Google Ads leads, automates WhatsApp, email and SMS follow-ups, and connects to n8n and Zapier.',
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE_URL}/products#faq`,
+    mainEntity: FAQS.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
 
 const Products = () => {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -33,6 +90,14 @@ const Products = () => {
 
   return (
     <>
+      {PRODUCT_SCHEMAS.map((schema) => (
+        <script
+          key={schema['@type']}
+          data-seo="1"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
       <style>{`
         .product-feature { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; padding: 64px 0; border-bottom: 1px solid var(--border); }
         .product-feature:nth-child(even) > .product-img { order: -1; }
@@ -103,7 +168,7 @@ const Products = () => {
         <div className="wrap">
           <span className="tag fade-up">Our Products</span>
           <h1 className="fade-up">Tools We've Built. Ready for You.</h1>
-          <p className="fade-up">Three products born from problems we saw across our client work, productized so any business can use them. Self-serve, fairly priced, and built on the same standards as our custom builds.</p>
+          <p className="fade-up">Kredoo is ElevAIte Labs' sales CRM for Indian teams: it captures Meta and Google Ads leads and follows up on WhatsApp automatically. Alongside it are LeadFlow AI, ChatDesk and ContentForge, built from problems we kept seeing in client work.</p>
           <div className="hero-badge-row fade-up" style={{ marginTop: '32px' }}>
             <div className="hero-badge">
               <span className="badge-icon">🎯</span>
@@ -128,45 +193,45 @@ const Products = () => {
             <div className="fade-up">
               <div className="kredoo-badge"><span className="kredoo-badge-dot"></span> Live product · kredoo.in</div>
               <img src="/pictures/Kredoo-black.png" className="kredoo-logo-svg" alt="Kredoo" />
-              <p className="kredoo-tagline">The AI-powered lead CRM built specifically for Indian sales teams - pipeline management, smart booking links, WhatsApp automation, and n8n integration in one place.</p>
+              <p className="kredoo-tagline">Capture every lead. Close more deals. Kredoo auto-captures leads from Meta and Google Ads, follows up on WhatsApp the moment they land, and gives your team a live view of every deal in flight.</p>
               <div className="kredoo-features">
                 <div className="kredoo-feat">
-                  <div className="kredoo-feat-icon">📋</div>
-                  <h4>Visual Pipeline</h4>
-                  <p>Drag-and-drop Kanban board. See every lead, every stage, in real time.</p>
+                  <div className="kredoo-feat-icon">⚡</div>
+                  <h4>Auto-capture leads</h4>
+                  <p>Connect Meta and Google Ads once. New leads land in your pipeline in under two seconds.</p>
                 </div>
                 <div className="kredoo-feat">
                   <div className="kredoo-feat-icon">🤖</div>
-                  <h4>AI Automations</h4>
-                  <p>n8n-powered workflows that route, qualify, and follow up automatically.</p>
-                </div>
-                <div className="kredoo-feat">
-                  <div className="kredoo-feat-icon">📅</div>
-                  <h4>Booking Links</h4>
-                  <p>Calendly-style scheduling built into your CRM. No third-party needed.</p>
+                  <h4>Kredoo Flows</h4>
+                  <p>Fire WhatsApp, email and SMS follow-ups the moment a lead matches your rules.</p>
                 </div>
                 <div className="kredoo-feat">
                   <div className="kredoo-feat-icon">💬</div>
-                  <h4>WhatsApp Native</h4>
-                  <p>Leads from Meta Ads flow directly in. Follow-ups go out on WhatsApp.</p>
+                  <h4>WhatsApp + Instagram</h4>
+                  <p>Official WhatsApp Cloud API and Instagram comment-to-DM, in one shared team inbox.</p>
+                </div>
+                <div className="kredoo-feat">
+                  <div className="kredoo-feat-icon">📋</div>
+                  <h4>Pipeline + lead scoring</h4>
+                  <p>Drag-and-drop stages, booking links, and the leads most likely to close ranked first.</p>
                 </div>
               </div>
               <div className="kredoo-stats">
                 <div className="kredoo-stat">
-                  <div className="kredoo-stat-num">500+</div>
-                  <div className="kredoo-stat-label">Leads tracked</div>
+                  <div className="kredoo-stat-num">&lt;2s</div>
+                  <div className="kredoo-stat-label">Lead sync time</div>
                 </div>
                 <div className="kredoo-stat">
-                  <div className="kredoo-stat-num">3×</div>
-                  <div className="kredoo-stat-label">Faster follow-up</div>
+                  <div className="kredoo-stat-num">30+</div>
+                  <div className="kredoo-stat-label">Integrations</div>
                 </div>
                 <div className="kredoo-stat">
-                  <div className="kredoo-stat-num">₹0</div>
-                  <div className="kredoo-stat-label">To start free</div>
+                  <div className="kredoo-stat-num">14 days</div>
+                  <div className="kredoo-stat-label">Free trial</div>
                 </div>
               </div>
               <div className="kredoo-cta-row">
-                <a href="https://kredoo.in" target="_blank" rel="noopener noreferrer" className="btn-white">Start Free Trial →</a>
+                <a href="https://kredoo.in/signup" target="_blank" rel="noopener noreferrer" className="btn-white">Start free, 14 days →</a>
                 <Link to="/blog-kredoo" className="btn-outline-white">Read the story</Link>
               </div>
             </div>
@@ -179,14 +244,10 @@ const Products = () => {
                   <span className="kredoo-mockup-title">kredoo.in</span>
                 </div>
                 <div className="kredoo-iframe-wrap">
-                  <iframe
-                    src="https://kredoo.in"
-                    className="kredoo-iframe"
-                    scrolling="no"
-                    frameBorder="0"
-                    title="Kredoo CRM - Live Preview"
-                    loading="lazy"
-                  ></iframe>
+                  {/* A screenshot, not an iframe: kredoo.in sends
+                      X-Frame-Options: DENY, so an embed only ever showed
+                      the browser's broken-frame icon. */}
+                  <img src="/pictures/kreedo.png" className="kredoo-shot" alt="Kredoo CRM: leads from Meta Ads landing in the pipeline" width="1797" height="965" loading="lazy" />
                   <a href="https://kredoo.in" target="_blank" rel="noopener noreferrer" className="kredoo-iframe-overlay">
                     <span className="kredoo-visit-btn">Open Kredoo →</span>
                   </a>
@@ -380,6 +441,28 @@ const Products = () => {
               </article>
             ))
           ) : null}
+        </div>
+      </section>
+
+      <section>
+        <div className="wrap">
+          <div className="fade-up">
+            <span className="tag">Kredoo questions</span>
+            <h2 className="display">What teams ask before switching.</h2>
+          </div>
+          <div className="lp-faq">
+            {FAQS.map((f) => (
+              <details className="lp-faq-item fade-up" key={f.q}>
+                <summary>{f.q}</summary>
+                <p>
+                  {f.a}
+                  {f.q.startsWith('How is Kredoo different') && (
+                    <> <Link to="/learn/kredoo-vs-zoho-vs-hubspot">Read the comparison</Link>.</>
+                  )}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 

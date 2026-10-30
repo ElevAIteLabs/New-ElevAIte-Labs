@@ -9,7 +9,7 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_ROUTES, ROUTE_META, SITE_URL } from '../src/seo/siteMeta.js';
+import { PUBLIC_ROUTES, ROUTE_META, SITE_NAME, SITE_URL } from '../src/seo/siteMeta.js';
 import { fetchPostRoutes } from './post-routes.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,10 +67,40 @@ Allow: /api/products.php
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
+// llms.txt (llmstxt.org): a plain-text map for AI assistants. No engine has
+// confirmed it reads one, so this is a cheap hint, not a ranking lever. Built
+// from the same route map and post list as the sitemap so a post published
+// from the admin panel shows up here on the next build.
+const line = (url, title, description) =>
+  `- [${title}](${url})${description ? `: ${description.replace(/\s+/g, ' ').trim()}` : ''}`;
+
+const isArticle = (route) => route.startsWith('/blog-');
+
+const llms = `# ${SITE_NAME}
+
+> ${SITE_NAME} (elevaitelabs.in) is an AI automation agency in Hyderabad, India. It builds AI workflow automations (n8n, Make), custom AI agents, WhatsApp automation, lead generation systems, and web and mobile apps, and makes Kredoo, a sales CRM for Indian teams that captures Meta and Google Ads leads and automates follow-ups.
+
+Contact: contact@elevaitelabs.in, +91-75699-54054. Serves businesses across India and international clients.
+
+## Pages
+
+${PUBLIC_ROUTES.filter((r) => !isArticle(r))
+  .map((r) => line(`${SITE_URL}${r === '/' ? '/' : r}`, ROUTE_META[r].title, ROUTE_META[r].description))
+  .join('\n')}
+
+## Guides
+
+${[
+  ...PUBLIC_ROUTES.filter(isArticle).map((r) => line(`${SITE_URL}${r}`, ROUTE_META[r].title, ROUTE_META[r].description)),
+  ...posts.map((p) => line(`${SITE_URL}/learn/${p.slug}`, p.title, p.excerpt)),
+].join('\n')}
+`;
+
 await writeFile(path.join(outDir, 'sitemap.xml'), sitemap, 'utf8');
 await writeFile(path.join(outDir, 'robots.txt'), robots, 'utf8');
+await writeFile(path.join(outDir, 'llms.txt'), llms, 'utf8');
 
 console.log(
-  `Wrote robots.txt and sitemap.xml (${entries.length} URLs: ` +
+  `Wrote robots.txt, sitemap.xml and llms.txt (${entries.length} URLs: ` +
   `${PUBLIC_ROUTES.length} pages + ${posts.length} posts) to ${path.relative(root, outDir)}/`,
 );

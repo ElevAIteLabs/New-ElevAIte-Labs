@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import QuizModal from '../components/QuizModal';
 import MediaOrTile from '../components/MediaOrTile';
 import ReelCard from '../components/ReelCard';
+import { IS_PRERENDER } from '../seo/prerender';
 
 /**
  * Instagram reels shown in the Learn section.
@@ -47,9 +48,50 @@ const REELS = [
   },
 ];
 
+/**
+ * Arkin's animated loop, layered over the static hero image.
+ *
+ * The image stays the LCP element and the fallback: the video is only mounted
+ * after the window load event, and never for reduced motion, Save-Data, or the
+ * prerender snapshot. It swaps in on its first playing frame, so a slow or
+ * failed download just leaves the still in place. Frames are cropped to the
+ * PNG's exact box, so the two line up without per-breakpoint offsets.
+ *
+ * ENTRANCE_MS waits out the slide-up in useSiteEffects (300ms delay + 900ms),
+ * so the swap happens with the still at rest rather than mid-slide.
+ */
+const ENTRANCE_MS = 1300;
+
+const useArkinVideo = () => {
+  const [mounted, setMounted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (IS_PRERENDER) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (navigator.connection?.saveData) return;
+    // Measured from this mount, not navigation start: the entrance replays on
+    // every client-side visit to /, long after the page itself loaded.
+    const start = performance.now();
+    let timer;
+    const mount = () => {
+      const wait = Math.max(0, ENTRANCE_MS - (performance.now() - start));
+      timer = setTimeout(() => setMounted(true), wait);
+    };
+    if (document.readyState === 'complete') mount();
+    else window.addEventListener('load', mount, { once: true });
+    return () => {
+      window.removeEventListener('load', mount);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return { mounted, playing, onPlaying: () => setPlaying(true) };
+};
 
 const Home = () => {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const arkinVideo = useArkinVideo();
   const [services, setServices] = useState([]);
   const [projects, setProjects] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
@@ -133,8 +175,8 @@ const Home = () => {
           <div className="hero-grid">
             <div className="hero-left">
               <span className="tag fade-up">AI Agency · Hyderabad, India</span>
-              <h1 className="hero-headline fade-up">We Build<br /><em><span id="tw-target">AI Systems</span><span className="tw-cursor"></span></em><br />That Work While You Sleep</h1>
-              <p className="hero-sub fade-up">ElevAIte Labs builds AI automations, mobile apps, and web platforms that help businesses save time, close more leads, and scale faster.</p>
+              <h1 className="hero-headline">We Build<br /><em><span id="tw-target">AI Systems</span><span className="tw-cursor"></span></em><br />That Work While You Sleep</h1>
+              <p className="hero-sub">ElevAIte Labs builds AI automations, mobile apps, and web platforms that help businesses save time, close more leads, and scale faster.</p>
               <div className="hero-cta-row fade-up">
                 <Link to="/contact" className="btn btn-primary">Book a Call</Link>
                 <Link to="/work" className="btn btn-ghost">See Our Work</Link>
@@ -149,7 +191,23 @@ const Home = () => {
               <div className="arkin-glow"></div>
               {/* Intrinsic size is 941x1672 - square attributes reserved a box
                   that collapsed on decode, shifting the LCP element. */}
-              <img src="/pictures/arkin.webp" alt="Arkin - ElevAIte Labs mascot" className="arkin-hero-img" width="349" height="620" fetchPriority="high" />
+              <div className={`arkin-hero-figure${arkinVideo.playing ? ' is-playing' : ''}`}>
+                <img src="/pictures/arkin.webp" alt="Arkin - ElevAIte Labs mascot" className="arkin-hero-img" width="349" height="620" fetchPriority="high" />
+                {arkinVideo.mounted && (
+                  <video
+                    className="arkin-hero-video"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    aria-hidden="true"
+                    onPlaying={arkinVideo.onPlaying}
+                  >
+                    {/* MP4 only: the VP9 encode came out larger than H.264 here. */}
+                    <source src="/videos/arkin-hero.mp4" type="video/mp4" />
+                  </video>
+                )}
+              </div>
 
               {/* The six service lines, revealed once after LCP settles.
                   Absolutely positioned, so it adds no page height. Static on
@@ -206,9 +264,9 @@ const Home = () => {
                 <div className="proof-faces">
                   <img src="/pictures/shanmukh.jpeg" alt="Ramachandruni Anjaneya Shanmukh" loading="lazy" style={{ objectPosition: 'center 18%' }} />
                   <img src="/pictures/vishnu.jpeg" alt="Vishhnu Saai Gudise" loading="lazy" style={{ objectPosition: 'center 22%' }} />
-                  <img src="/pictures/premsai.png" alt="Premsai Kilaru" loading="lazy" style={{ objectPosition: 'center 20%' }} />
+                  <img src="/pictures/premsai.jpg" alt="Premsai Kilaru" loading="lazy" style={{ objectPosition: 'center 20%' }} />
                 </div>
-                <p>A small team, by design - the people you meet on the call are the people writing the code.</p>
+                <p>The people you meet on the call are the people writing the code. No layers, no handoffs.</p>
               </div>
 
               <div className="proof-tools">
@@ -268,10 +326,10 @@ const Home = () => {
               <ul className="kredoo-points">
                 <li>Leads from Meta &amp; Google Ads land in the pipeline in real time</li>
                 <li>WhatsApp and Instagram in one shared team inbox</li>
-                <li>Booking links, smart follow-ups and n8n automation built in</li>
+                <li>WhatsApp, email and SMS follow-ups fire the moment a lead matches your rules</li>
               </ul>
               <div className="hero-cta-row">
-                <a href="https://kredoo.in" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Try Kredoo Free →</a>
+                <a href="https://kredoo.in/signup" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Start free, 14 days →</a>
                 <Link to="/blog-kredoo" className="btn btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}>Read the Story</Link>
               </div>
             </div>
@@ -286,7 +344,7 @@ const Home = () => {
                   <div className="browser-url">kredoo.in</div>
                 </div>
                 <div className="browser-content">
-                  <img src="/pictures/kreedo.png" alt="Kredoo CRM Dashboard" style={{ width: '100%', display: 'block' }} />
+                  <img src="/pictures/kreedo.png" alt="Kredoo CRM Dashboard" loading="lazy" style={{ width: '100%', display: 'block' }} />
                 </div>
               </div>
             </div>
@@ -482,7 +540,7 @@ const Home = () => {
               <li>REST API and webhooks out to n8n, Make, Slack or Sheets</li>
             </ul>
             <div className="kmod-cta">
-              <a href="https://kredoo.in" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Try Kredoo Free &rarr;</a>
+              <a href="https://kredoo.in/signup" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Start free, 14 days &rarr;</a>
               <Link to="/blog-kredoo" className="btn btn-ghost">Read the Story</Link>
             </div>
           </div>

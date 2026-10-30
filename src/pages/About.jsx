@@ -128,8 +128,8 @@ const About = () => {
         <div className="wrap">
           <div className="fade-up" style={{ maxWidth: '720px' }}>
             <span className="tag">The Team</span>
-            <h2 className="display">A small team, by design.</h2>
-            <p style={{ fontSize: '18px', marginTop: '18px' }}>We stay deliberately small so the people you meet on the call are the people writing the code. No layers, no handoffs.</p>
+            <h2 className="display">The people behind the work.</h2>
+            <p style={{ fontSize: '18px', marginTop: '18px' }}>The people you meet on the call are the people writing the code. No layers, no handoffs.</p>
           </div>
           <div className="team-grid">
             <div className="team-card fade-up">
@@ -142,7 +142,7 @@ const About = () => {
               </div>
             </div>
             <div className="team-card fade-up">
-              <div className="ph" style={{ backgroundImage: "url('/pictures/premsai.png')" }}></div>
+              <div className="ph" style={{ backgroundImage: "url('/pictures/premsai.jpg')" }}></div>
               <div className="name">Premsai Kilaru</div>
               <div className="role">CO-Founder &amp; CMO</div>
               <div className="team-social">

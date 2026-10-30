@@ -145,11 +145,16 @@ const WEBSITE = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${SITE_URL}/#website`,
-  url: SITE_URL,
+  // Must match the homepage canonical exactly, trailing slash included -
+  // Google only reads the site name from markup on the canonical homepage.
+  url: `${SITE_URL}/`,
   // Google reads WebSite.name (alongside og:site_name) for the site name shown
-  // above the URL in the result, in place of the bare domain.
+  // above the URL in the result, in place of the bare domain. Search Console
+  // still showed "elevaitelabs.in" in results months after launch, which is
+  // Google not yet trusting the name; the plain-case spelling is the form
+  // people type, so it is offered as the fallback.
   name: SITE_NAME,
-  alternateName: 'ElevAIte Labs Hyderabad',
+  alternateName: ['Elevaite Labs', 'ElevAIte Labs Hyderabad'],
   description: ORGANISATION.description,
   publisher: { '@id': `${SITE_URL}/#organization` },
   inLanguage: 'en-IN',

@@ -1,6 +1,52 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import QuizModal from '../components/QuizModal';
+import { SITE_URL } from '../seo/siteMeta';
+
+/**
+ * Questions buyers put to search engines and AI assistants about hiring an
+ * automation agency. Each answer opens with the direct answer so it can be
+ * quoted on its own, and every claim is one this page already makes - the
+ * engagement band, the stack strip, the ownership policy. No prices: the
+ * pricing tiers are deliberately unpublished.
+ */
+const FAQS = [
+  {
+    q: 'What services does ElevAIte Labs offer?',
+    a: 'ElevAIte Labs builds six things: AI workflow automation, custom AI agents, lead generation systems, AI content engines, web and mobile apps, and AI strategy consulting. Each is scoped as a fixed project that ships working software, not a report.',
+  },
+  {
+    q: 'How long does an AI automation project take?',
+    a: 'Most projects are scoped in one week and shipping within four. Week one maps the workflow, agrees the success metric and fixes the price. Weeks two to four are the build, with working software delivered every week in your own environment rather than a demo sandbox.',
+  },
+  {
+    q: 'Which automation tools do you use?',
+    a: 'n8n for most workflows, usually self-hosted so your data stays on infrastructure you control, plus Make and Zapier where a team already runs them, and the WhatsApp Business API for messaging. We work inside the systems you already use: if a tool has an API, it can join the workflow.',
+  },
+  {
+    q: 'Do I need an AI agent or a simple automation?',
+    a: 'If a competent new hire could do the task from written instructions, you need an automation, which is cheaper and more predictable. If the task needs judgement - unstructured messages, inconsistent documents - you need an agent. Most businesses need far more of the first than the second.',
+  },
+  {
+    q: 'Who owns the automations after the project ends?',
+    a: 'You do. Code, hosting and accounts are in your name, and every build ends with a documented handover to your team. If you would rather we keep improving it, that continues as a retainer, but nothing depends on us staying involved.',
+  },
+  {
+    q: 'Do you work with businesses outside Hyderabad?',
+    a: 'Yes. ElevAIte Labs is based in HITEC City, Hyderabad, and works with businesses across India and with teams in the US, UK, Canada and Australia. The work is remote by nature.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${SITE_URL}/services#faq`,
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 
 const Services = () => {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -31,6 +77,11 @@ const Services = () => {
 
   return (
     <>
+      <script
+        data-seo="1"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <style>{`
         /* One card spec for all six lines. Equal heights, equal weight. */
         .svc-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
@@ -101,7 +152,9 @@ const Services = () => {
         <div className="wrap">
           <span className="tag fade-up">Services</span>
           <h1 className="fade-up">What We Build for You</h1>
-          <p className="fade-up">Six core service lines, each scoped to ship in weeks, not quarters. Pick one - or stack them - to build the AI-native operation your business deserves.</p>
+          {/* Answer-first: the opening paragraph is what search snippets and AI
+              assistants quote, so it states plainly who we are and what we do. */}
+          <p className="fade-up">ElevAIte Labs is an AI automation agency in Hyderabad that builds workflow automations, custom AI agents, lead generation systems, AI content engines, and web and mobile apps. Each line is scoped in a week and ships in about four.</p>
         </div>
       </section>
 
@@ -183,6 +236,23 @@ const Services = () => {
             <div className="svc-engage-visual fade-up">
               <img src="/pictures/Agent-arkin.webp" alt="Arkin - ElevAIte Labs" loading="lazy" />
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="wrap">
+          <div className="fade-up">
+            <span className="tag">Questions</span>
+            <h2 className="display">What people ask before hiring us.</h2>
+          </div>
+          <div className="lp-faq">
+            {FAQS.map((f) => (
+              <details className="lp-faq-item fade-up" key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

@@ -138,8 +138,11 @@ const useSiteEffects = () => {
         img.style.opacity = "1";
         img.style.transform = "translateY(0)";
         setTimeout(() => {
+          // Clear opacity too: an inline value outranks the stylesheet, and
+          // the hero video hides this still via a class once it plays.
           img.style.transition = "";
           img.style.transform = "";
+          img.style.opacity = "";
         }, 950);
       }, 300);
     }
