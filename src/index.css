@@ -3388,6 +3388,81 @@ body[data-services="minimal"] .svc-row:hover .svc-arrow {
   color: var(--body);
 }
 
+/* A short direct answer at the top of an article. Search engines and AI
+   assistants quote the first clear answer they find, so it gets a box. */
+.prose .answer-box {
+  border-left: 4px solid var(--accent);
+  background: var(--card);
+  border-radius: 0 16px 16px 0;
+  padding: 20px 24px;
+}
+.prose .answer-box > * + * { margin-top: 10px; }
+.prose .answer-box p { margin: 0; }
+.prose .answer-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Tables scroll inside their own box on phones instead of widening the page. */
+.prose .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.prose table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.prose th {
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+.prose tbody tr:last-child td { border-bottom: 0; }
+
+/* An in-article call to action, placed where the reader has just seen
+   the numbers rather than only at the end. */
+.prose .cta-box {
+  background: var(--text);
+  color: #fff;
+  border-radius: 18px;
+  padding: 26px 28px;
+}
+.prose .cta-box > * + * { margin-top: 10px; }
+.prose .cta-box p { margin: 0; color: rgba(255, 255, 255, 0.78); }
+.prose .cta-box .cta-title { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.prose .cta-box .cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; }
+.prose .cta-box .cta-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.prose .cta-box .cta-link { color: #fff; font-size: 16px; }
+.prose td:first-child { font-weight: 700; }
+
 .prose pre {
   background: var(--card);
   border: 1px solid var(--border);
