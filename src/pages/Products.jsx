@@ -254,7 +254,7 @@ const Products = () => {
                   {/* A screenshot, not an iframe: kredoo.in sends
                       X-Frame-Options: DENY, so an embed only ever showed
                       the browser's broken-frame icon. */}
-                  <img src="/pictures/kreedo.png" className="kredoo-shot" alt="Kredoo: WhatsApp leads from Meta Ads landing in the pipeline" width="1797" height="965" loading="lazy" />
+                  <img src="/pictures/kredoo-home.webp" className="kredoo-shot" alt="kredoo.in home page: WhatsApp automation that replies, books and sells, with an AI agent answering a customer in WhatsApp" width="2880" height="1620" loading="lazy" />
                   <a href="https://kredoo.in" target="_blank" rel="noopener noreferrer" className="kredoo-iframe-overlay">
                     <span className="kredoo-visit-btn">Open Kredoo →</span>
                   </a>
