@@ -14,23 +14,31 @@ import { SITE_URL } from '../seo/siteMeta';
 const FAQS = [
   {
     q: 'What is Kredoo?',
-    a: 'Kredoo is a sales CRM built by ElevAIte Labs for Indian sales teams. It auto-captures leads from Meta and Google Ads, follows up on WhatsApp, email and SMS through built-in automations, and puts the pipeline, a shared inbox, booking links and lead scoring in one workspace.',
+    a: 'Kredoo is a WhatsApp automation platform built by ElevAIte Labs on the official WhatsApp Business API. It brings an AI agent, no-code automation flows, broadcast campaigns, message templates, WhatsApp Flows, product catalogs, a shared team inbox, Instagram DMs and a CRM into one place.',
   },
   {
-    q: 'Can Kredoo capture leads from Meta and Google Ads automatically?',
-    a: 'Yes. Connect Meta (Facebook and Instagram) and Google Ads once, and new leads land in the Kredoo pipeline within seconds. A follow-up can go out on WhatsApp the moment a lead arrives, so no enquiry waits for someone to copy it across from an ad dashboard.',
+    q: 'Can Kredoo reply to my Meta and Google ad leads on WhatsApp?',
+    a: 'Yes. Leads from Meta Lead Ads and Google Ads lead forms arrive in Kredoo and get your WhatsApp message within seconds, day or night. Click-to-WhatsApp chats are tagged with the ad that started them, so you can see which ad produced each customer.',
   },
   {
-    q: 'Does Kredoo work with WhatsApp?',
-    a: 'Yes. Kredoo is an official Meta Tech Provider and runs on the WhatsApp Cloud API with your own business number, connected in one click. Instagram DMs and comment-to-DM automation sit in the same shared inbox.',
+    q: 'Do I need my own WhatsApp Business API account?',
+    a: 'No. Kredoo is an official Meta Tech Provider, so you connect your number through Meta\'s own signup inside Kredoo in a few minutes. If the number is already on the WhatsApp Business app, you can keep using the app on your phone alongside Kredoo.',
+  },
+  {
+    q: 'Can the AI agent answer questions about my business?',
+    a: 'Yes. Add your website, documents, price lists and FAQs, and the AI agent answers customers from them in seconds. It hands the chat over when a person is needed, and steps back as soon as someone on your team replies.',
+  },
+  {
+    q: 'Does Kredoo add a markup on WhatsApp message charges?',
+    a: 'No. Meta bills you directly for each message at its own rate, and replies inside the 24-hour window after a customer writes to you are free. Your Kredoo plan covers the platform, with unlimited team members, flows and leads.',
   },
   {
     q: 'How is Kredoo different from Zoho CRM or HubSpot?',
-    a: 'Kredoo is narrower and built around how Indian sales teams sell: ad leads, WhatsApp and fast first replies. Our comparison guide covers where Zoho or HubSpot is the better choice.',
+    a: 'Zoho and HubSpot are CRMs first. Kredoo is WhatsApp automation first, with the CRM built in: ad leads, an AI agent and fast first replies on the channel Indian customers actually use. Our comparison guide covers where Zoho or HubSpot is the better choice.',
   },
   {
     q: 'Can I try Kredoo before paying?',
-    a: 'Yes. Kredoo comes with a 14-day free trial, no credit card needed, and you can sign up at kredoo.in without talking to sales. Basic setup takes about five minutes.',
+    a: 'Yes. Kredoo comes with a 14-day free trial, and you can sign up at kredoo.in without talking to sales. There is no setup fee and no auto-renewal, and most businesses connect their number and go live the same day. You can also message the live demo on WhatsApp first.',
   },
 ];
 
@@ -40,12 +48,11 @@ const PRODUCT_SCHEMAS = [
     '@type': 'SoftwareApplication',
     '@id': 'https://kredoo.in/#software',
     name: 'Kredoo',
-    alternateName: 'Kredoo CRM',
     url: 'https://kredoo.in',
     applicationCategory: 'BusinessApplication',
-    applicationSubCategory: 'CRM',
+    applicationSubCategory: 'WhatsApp automation',
     operatingSystem: 'Web',
-    description: 'A sales CRM for Indian sales teams that auto-captures Meta and Google Ads leads, automates WhatsApp, email and SMS follow-ups, and connects to n8n and Zapier.',
+    description: 'WhatsApp automation on the official WhatsApp Business API: an AI agent trained on your business, no-code automation flows, broadcast campaigns, catalogs, a shared team inbox and a built-in CRM. Meta and Google ad leads get a WhatsApp reply in seconds.',
     publisher: { '@id': `${SITE_URL}/#organization` },
   },
   {
@@ -168,11 +175,11 @@ const Products = () => {
         <div className="wrap">
           <span className="tag fade-up">Our Products</span>
           <h1 className="fade-up">Tools We've Built. Ready for You.</h1>
-          <p className="fade-up">Kredoo is ElevAIte Labs' sales CRM for Indian teams: it captures Meta and Google Ads leads and follows up on WhatsApp automatically. Alongside it are LeadFlow AI, ChatDesk and ContentForge, built from problems we kept seeing in client work.</p>
+          <p className="fade-up">Kredoo is ElevAIte Labs' WhatsApp automation platform: an AI agent, no-code flows, broadcast campaigns, catalogs and a shared team inbox on the official WhatsApp Business API, with a CRM built in. Alongside it are LeadFlow AI, ChatDesk and ContentForge, built from problems we kept seeing in client work.</p>
           <div className="hero-badge-row fade-up" style={{ marginTop: '32px' }}>
             <div className="hero-badge">
               <span className="badge-icon">🎯</span>
-              <div><strong>Kredoo CRM</strong><span className="badge-sub">Lead pipeline · live</span></div>
+              <div><strong>Kredoo</strong><span className="badge-sub">WhatsApp automation · live</span></div>
             </div>
             <div className="hero-badge">
               <span className="badge-icon">⚡</span>
@@ -193,37 +200,37 @@ const Products = () => {
             <div className="fade-up">
               <div className="kredoo-badge"><span className="kredoo-badge-dot"></span> Live product · kredoo.in</div>
               <img src="/pictures/Kredoo-black.png" className="kredoo-logo-svg" alt="Kredoo" />
-              <p className="kredoo-tagline">Capture every lead. Close more deals. Kredoo auto-captures leads from Meta and Google Ads, follows up on WhatsApp the moment they land, and gives your team a live view of every deal in flight.</p>
+              <p className="kredoo-tagline">WhatsApp automation that replies, books and sells. An AI agent answers from your own information, flows take bookings inside the chat, campaigns reach opted-in customers, and every lead from your Meta and Google ads gets a WhatsApp reply in seconds.</p>
               <div className="kredoo-features">
                 <div className="kredoo-feat">
-                  <div className="kredoo-feat-icon">⚡</div>
-                  <h4>Auto-capture leads</h4>
-                  <p>Connect Meta and Google Ads once. New leads land in your pipeline in under two seconds.</p>
+                  <div className="kredoo-feat-icon">🤖</div>
+                  <h4>AI agent</h4>
+                  <p>Trained on your website, price lists and FAQs. Answers day and night and hands over to your team when needed.</p>
                 </div>
                 <div className="kredoo-feat">
-                  <div className="kredoo-feat-icon">🤖</div>
-                  <h4>Kredoo Flows</h4>
-                  <p>Fire WhatsApp, email and SMS follow-ups the moment a lead matches your rules.</p>
+                  <div className="kredoo-feat-icon">⚡</div>
+                  <h4>Ads to WhatsApp</h4>
+                  <p>Meta and Google ad leads get your WhatsApp welcome instantly, tagged with the ad that brought them.</p>
+                </div>
+                <div className="kredoo-feat">
+                  <div className="kredoo-feat-icon">📣</div>
+                  <h4>Campaigns and catalogs</h4>
+                  <p>Broadcasts with read tracking, and product catalogs that take orders inside the chat.</p>
                 </div>
                 <div className="kredoo-feat">
                   <div className="kredoo-feat-icon">💬</div>
-                  <h4>WhatsApp + Instagram</h4>
-                  <p>Official WhatsApp Cloud API and Instagram comment-to-DM, in one shared team inbox.</p>
-                </div>
-                <div className="kredoo-feat">
-                  <div className="kredoo-feat-icon">📋</div>
-                  <h4>Pipeline + lead scoring</h4>
-                  <p>Drag-and-drop stages, booking links, and the leads most likely to close ranked first.</p>
+                  <h4>Team inbox + CRM</h4>
+                  <p>WhatsApp and Instagram DMs in one inbox. Every chat becomes a lead with pipeline and bookings.</p>
                 </div>
               </div>
               <div className="kredoo-stats">
                 <div className="kredoo-stat">
-                  <div className="kredoo-stat-num">&lt;2s</div>
-                  <div className="kredoo-stat-label">Lead sync time</div>
+                  <div className="kredoo-stat-num">Same day</div>
+                  <div className="kredoo-stat-label">Live on WhatsApp</div>
                 </div>
                 <div className="kredoo-stat">
-                  <div className="kredoo-stat-num">30+</div>
-                  <div className="kredoo-stat-label">Integrations</div>
+                  <div className="kredoo-stat-num">0%</div>
+                  <div className="kredoo-stat-label">Markup on Meta charges</div>
                 </div>
                 <div className="kredoo-stat">
                   <div className="kredoo-stat-num">14 days</div>
@@ -232,7 +239,7 @@ const Products = () => {
               </div>
               <div className="kredoo-cta-row">
                 <a href="https://kredoo.in/signup" target="_blank" rel="noopener noreferrer" className="btn-white">Start free, 14 days →</a>
-                <Link to="/blog-kredoo" className="btn-outline-white">Read the story</Link>
+                <a href="https://wa.me/917989174629?text=Hi!%20I%20want%20to%20try%20the%20live%20demo" target="_blank" rel="noopener noreferrer" className="btn-outline-white">Try the live demo</a>
               </div>
             </div>
             <div className="fade-up">
@@ -247,7 +254,7 @@ const Products = () => {
                   {/* A screenshot, not an iframe: kredoo.in sends
                       X-Frame-Options: DENY, so an embed only ever showed
                       the browser's broken-frame icon. */}
-                  <img src="/pictures/kreedo.png" className="kredoo-shot" alt="Kredoo CRM: leads from Meta Ads landing in the pipeline" width="1797" height="965" loading="lazy" />
+                  <img src="/pictures/kreedo.png" className="kredoo-shot" alt="Kredoo: WhatsApp leads from Meta Ads landing in the pipeline" width="1797" height="965" loading="lazy" />
                   <a href="https://kredoo.in" target="_blank" rel="noopener noreferrer" className="kredoo-iframe-overlay">
                     <span className="kredoo-visit-btn">Open Kredoo →</span>
                   </a>
@@ -417,7 +424,7 @@ const Products = () => {
           ) : error ? (
             <div style={{ textAlign: 'center', padding: '50px 0', color: '#ef4444' }}>Error: {error}</div>
           ) : productsData.length > 0 ? (
-            productsData.map((prod, i) => (
+            productsData.filter((prod) => !/kredoo/i.test(prod.name || '')).map((prod, i) => (
               <article className="product-feature fade-up" key={prod.id || i}>
                 <div>
                   <span className="badge">{prod.price || `0${i + 4} / New`}</span>

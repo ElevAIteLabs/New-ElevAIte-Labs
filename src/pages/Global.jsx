@@ -51,7 +51,7 @@ const CAPABILITIES = [
     to: '/products',
     name: 'Web and mobile applications',
     body: 'Production applications in React, React Native and Next.js. Designed in-house, shipped to the app stores, and handed over with the repository and the deployment pipeline in your accounts.',
-    proof: 'Kredoo CRM',
+    proof: 'Kredoo',
   },
   {
     to: '/contact',

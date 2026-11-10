@@ -55,10 +55,10 @@ export const ROUTE_META = {
     priority: '0.9',
   },
   '/products': {
-    label: 'Kredoo CRM',
-    title: 'Kredoo - Sales CRM with WhatsApp & Meta Ads Automation',
+    label: 'Kredoo',
+    title: 'Kredoo - WhatsApp Automation with AI Agent, Campaigns & CRM',
     description:
-      'Kredoo is a modern sales CRM that auto-captures leads from Meta and Google Ads and automates follow-ups with n8n, so no enquiry goes cold.',
+      'Kredoo is WhatsApp automation on the official Business API: an AI agent, no-code flows, broadcasts, catalogs and a team inbox with a CRM built in.',
     changefreq: 'monthly',
     priority: '0.8',
   },

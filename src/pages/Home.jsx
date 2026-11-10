@@ -5,6 +5,9 @@ import MediaOrTile from '../components/MediaOrTile';
 import ReelCard from '../components/ReelCard';
 import { IS_PRERENDER } from '../seo/prerender';
 
+/** Kredoo's live WhatsApp demo, the same link kredoo.in uses. */
+const KREDOO_DEMO_URL = 'https://wa.me/917989174629?text=Hi!%20I%20want%20to%20try%20the%20live%20demo';
+
 /**
  * Instagram reels shown in the Learn section.
  *
@@ -134,17 +137,34 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    // Typewriter effect
+    // Typewriter effect.
+    //
+    // Never during the prerender: the snapshot used to catch it mid-word, so
+    // the static <h1> Google and first paint got read "We Build A That Work
+    // While You Sleep". Skipped for reduced motion too.
+    //
+    // It edits one text node's nodeValue instead of assigning textContent.
+    // textContent throws the text node away and makes a new one every tick,
+    // and session replay (Clarity) mis-ordered those add/remove mutations into
+    // garbage like "AI AutAAAAI". A characterData change replays cleanly.
+    if (IS_PRERENDER) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const target = document.getElementById("tw-target");
     if (target) {
       const words = ["AI Systems", "AI Automations", "AI Agents", "Applications"];
       let wordIdx = 0, charIdx = 0, deleting = false;
       let timer;
+      let node = target.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE || target.childNodes.length !== 1) {
+        target.textContent = '';
+        node = target.appendChild(document.createTextNode(words[0]));
+      }
+      const setText = (t) => { node.nodeValue = t; };
 
       function tick() {
         const word = words[wordIdx % words.length];
         if (!deleting) {
-          target.textContent = word.slice(0, charIdx + 1);
+          setText(word.slice(0, charIdx + 1));
           charIdx++;
           if (charIdx === word.length) {
             deleting = true;
@@ -153,7 +173,7 @@ const Home = () => {
           }
           timer = setTimeout(tick, 100);
         } else {
-          target.textContent = word.slice(0, charIdx - 1);
+          setText(word.slice(0, charIdx - 1));
           charIdx--;
           if (charIdx === 0) {
             deleting = false;
@@ -321,54 +341,63 @@ const Home = () => {
           <div className="kredoo-teaser-grid">
             <div className="fade-up">
               <span className="tag" style={{ color: 'var(--accent)' }}>Our Flagship Product</span>
-              <h2 className="display" style={{ color: '#fff', marginBottom: '24px' }}>Meet Kredoo: The AI CRM for Sales Teams</h2>
-              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '19px', marginBottom: '32px', maxWidth: '540px' }}>Stop chasing leads manually. Kredoo automates your entire sales pipeline - from WhatsApp capture to smart follow-ups and CRM sync.</p>
+              <h2 className="display" style={{ color: '#fff', marginBottom: '24px' }}>Meet Kredoo: WhatsApp automation that replies, books and sells</h2>
+              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '19px', marginBottom: '32px', maxWidth: '540px' }}>Kredoo runs your business on WhatsApp: an AI agent that answers from your own information, no-code automation flows, broadcast campaigns, product catalogs and a shared team inbox, with a CRM built in.</p>
               <ul className="kredoo-points">
-                <li>Leads from Meta &amp; Google Ads land in the pipeline in real time</li>
-                <li>WhatsApp and Instagram in one shared team inbox</li>
-                <li>WhatsApp, email and SMS follow-ups fire the moment a lead matches your rules</li>
+                <li>Every lead from your Meta and Google ads gets a WhatsApp reply in seconds</li>
+                <li>The AI agent answers day and night, and hands the chat to your team when a person is needed</li>
+                <li>Official Meta Tech Provider, live the same day, with no markup on Meta&rsquo;s message charges</li>
               </ul>
               <div className="hero-cta-row">
                 <a href="https://kredoo.in/signup" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Start free, 14 days →</a>
-                <Link to="/blog-kredoo" className="btn btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}>Read the Story</Link>
+                <a href={KREDOO_DEMO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}>Try the live demo</a>
               </div>
             </div>
             <div className="kredoo-teaser-visual fade-up">
-              <div className="browser-mockup">
-                <div className="browser-bar">
-                  <div className="browser-dots">
-                    <span style={{ background: '#ff5f57' }}></span>
-                    <span style={{ background: '#febc2e' }}></span>
-                    <span style={{ background: '#28c840' }}></span>
+              {/* A WhatsApp conversation rather than a dashboard screenshot:
+                  Kredoo now sells as WhatsApp automation, so the proof is the
+                  chat itself. Mirrors the example on kredoo.in. */}
+              <div className="kt-phone" role="img" aria-label="Example WhatsApp chat: a customer replies to an Instagram ad, Kredoo's AI agent answers with the price, and the trip is booked through a WhatsApp Flow">
+                <div className="kt-head">
+                  <span className="kt-avatar">S</span>
+                  <div>
+                    <strong>Sunrise Holidays</strong>
+                    <span>Example business · online</span>
                   </div>
-                  <div className="browser-url">kredoo.in</div>
                 </div>
-                <div className="browser-content">
-                  <img src="/pictures/kreedo.png" alt="Kredoo CRM Dashboard" loading="lazy" style={{ width: '100%', display: 'block' }} />
+                <div className="kt-chat">
+                  <div className="kt-chip">📣 Replying to your Instagram ad · Goa Holiday Packages</div>
+                  <div className="kt-msg them">Hi! What&rsquo;s the price for the Goa package?<time>10:41</time></div>
+                  <div className="kt-msg us"><em>AI agent</em>Hi Priya 👋 Our 3-night Goa package starts at ₹14,999 per person, hotel and transfers included.<time>10:41</time></div>
+                  <div className="kt-msg us">Pick a departure date and we&rsquo;ll hold your seats.<span className="kt-btn">Book now</span><time>10:41</time></div>
+                  <div className="kt-msg them"><em>Booking flow</em>Trip booked · Sat 14 Nov<time>10:43</time></div>
+                  <div className="kt-msg us">✅ Your trip is booked! Our travel expert will call you within 30 minutes to confirm.<time>10:43</time></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
         <style>{`
-          /* The screenshot is the proof here, so give it the wider track and
-             let it bleed past the container - it was scaled down so far the
-             product was illegible. */
-          .kredoo-teaser-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 64px; align-items: center; }
-          .kredoo-teaser-visual { position: relative; display: flex; justify-content: flex-start; align-items: center; }
+          .kredoo-teaser-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 64px; align-items: center; }
+          .kredoo-teaser-visual { position: relative; display: flex; justify-content: center; align-items: center; }
           .kredoo-points { list-style: none; margin: 0 0 32px; padding: 0; }
           .kredoo-points li { position: relative; padding-left: 24px; margin-bottom: 12px; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,0.72); }
           .kredoo-points li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-          .browser-mockup { width: calc(100% + 90px); max-width: none; border-radius: 12px; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); background: #1e1e1e; }
-          .browser-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #2a2a2a; border-bottom: 1px solid rgba(255,255,255,0.06); }
-          .browser-dots { display: flex; gap: 6px; }
-          .browser-dots span { width: 12px; height: 12px; border-radius: 50%; display: block; }
-          .browser-url { flex: 1; background: rgba(255,255,255,0.07); border-radius: 6px; padding: 5px 12px; font-size: 13px; color: rgba(255,255,255,0.5); font-family: monospace; text-align: center; }
-          .browser-content { overflow: hidden; }
+          .kt-phone { width: 100%; max-width: 400px; border-radius: 28px; overflow: hidden; background: #0b141a; box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1); }
+          .kt-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #075E54; color: #fff; }
+          .kt-head strong { display: block; font-size: 15px; }
+          .kt-head span { font-size: 12px; opacity: 0.75; }
+          .kt-avatar { width: 36px; height: 36px; border-radius: 50%; background: #25D366; display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+          .kt-chat { background: #ECE5DD; padding: 16px 14px 20px; display: flex; flex-direction: column; gap: 8px; }
+          .kt-chip { align-self: center; background: #fff8d6; color: #5b4b00; font-size: 11.5px; padding: 5px 10px; border-radius: 8px; text-align: center; margin-bottom: 4px; }
+          .kt-msg { max-width: 82%; padding: 8px 11px 6px; border-radius: 10px; font-size: 13.5px; line-height: 1.45; color: #111; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
+          .kt-msg.them { background: #fff; align-self: flex-start; border-top-left-radius: 2px; }
+          .kt-msg.us { background: #D9FDD3; align-self: flex-end; border-top-right-radius: 2px; }
+          .kt-msg em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #128C7E; margin-bottom: 2px; }
+          .kt-msg time { display: block; text-align: right; font-size: 10px; color: rgba(0,0,0,0.45); margin-top: 2px; }
+          .kt-btn { display: block; margin-top: 8px; padding: 7px; text-align: center; border-top: 1px solid rgba(0,0,0,0.08); color: #027EB5; font-weight: 600; }
           @media (max-width: 960px) {
             .kredoo-teaser-grid { grid-template-columns: 1fr; gap: 40px; }
-            .kredoo-teaser-visual { justify-content: center; }
-            .browser-mockup { width: 100%; }
           }
         `}</style>
       </section>
@@ -454,20 +483,20 @@ const Home = () => {
       <section className="kmod-section">
         <div className="wrap">
           <div className="fade-up">
-            <span className="tag">Kredoo Modules</span>
-            <h2 className="display" style={{ maxWidth: '840px' }}>Two channels. One pipeline.</h2>
-            <p className="kmod-lead">Instagram creates the lead. WhatsApp closes it. Both write into the same inbox, the same timeline and the same pipeline - so nobody re-types anything and nothing quietly falls through.</p>
+            <span className="tag">Inside Kredoo</span>
+            <h2 className="display" style={{ maxWidth: '840px' }}>Everything your business does on WhatsApp, in one place.</h2>
+            <p className="kmod-lead">The AI agent, automation flows, campaigns, catalogs, team inbox and CRM all share one WhatsApp number and one customer history. Nothing to stitch together, nothing to export.</p>
           </div>
 
           {/* The funnel, end to end - reveals step by step on scroll */}
           <ol className="kmod-journey fade-up">
             {[
-              { n: '01', t: 'Reel goes out', c: 'Instagram' },
-              { n: '02', t: 'Someone comments "price"', c: 'Instagram' },
-              { n: '03', t: 'Public reply + private DM', c: 'Instagram' },
-              { n: '04', t: 'Qualified in the DM', c: 'Instagram' },
-              { n: '05', t: 'Slot booked', c: 'Shared' },
-              { n: '06', t: 'Reminders + follow-up', c: 'WhatsApp' },
+              { n: '01', t: 'Ad click or lead form', c: 'Meta & Google ads' },
+              { n: '02', t: 'WhatsApp reply in seconds', c: 'Automation' },
+              { n: '03', t: 'Questions answered', c: 'AI agent' },
+              { n: '04', t: 'Booked inside the chat', c: 'WhatsApp Flows' },
+              { n: '05', t: 'Reminder before the visit', c: 'Automation' },
+              { n: '06', t: 'Back for the next offer', c: 'Broadcast' },
             ].map((s) => (
               <li key={s.n}>
                 <span className="kj-num">{s.n}</span>
@@ -478,70 +507,70 @@ const Home = () => {
           </ol>
 
           <div className="kmod-grid">
-            <article className="kmod kmod--ig fade-up">
+            <article className="kmod kmod--wa fade-up">
               <header className="kmod-head">
-                <span className="kmod-icon kmod-icon--ig" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
+                <span className="kmod-icon kmod-icon--wa" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" /><path d="M9 11h.01M13 11h.01M17 11h.01" /></svg>
                 </span>
                 <div>
-                  <h3>Instagram</h3>
-                  <span className="kmod-role">Top of the funnel</span>
+                  <h3>Reply and convert</h3>
+                  <span className="kmod-role">Every conversation, answered</span>
                 </div>
               </header>
-              <p className="kmod-pitch">Native DM automation on your own professional account. Comments, story replies and bio links all become CRM leads.</p>
+              <p className="kmod-pitch">An AI agent trained on your business, no-code flows and one team inbox, on the official WhatsApp Business API with your own number.</p>
               <ul className="kmod-list">
-                <li><b>Comment &rarr; DM</b> on a keyword, or on any comment at all.</li>
-                <li><b>Rotating public replies</b> with <code>{'{{username}}'}</code>, because Instagram flags accounts that post the same comment repeatedly.</li>
-                <li><b>Follow gate</b> - the real link goes only to followers; everyone else is asked to follow and comment again.</li>
-                <li><b>Arm a rule for your next post</b> and it attaches itself the moment the reel goes live.</li>
-                <li><b>Hourly cap</b> under Instagram&rsquo;s 750/hr ceiling, so a viral reel can&rsquo;t get you rate-limited.</li>
-                <li><b>Ref links</b> for the bio that track taps <em>versus</em> conversations actually started.</li>
+                <li><b>AI agent</b> learns from your website, documents, price lists and FAQs, answers in the customer&rsquo;s own words, and steps back the moment your team replies.</li>
+                <li><b>Automation flows</b> with no code. Start from a ready-made flow for your industry, or build your own.</li>
+                <li><b>WhatsApp Flows</b>: customers fill forms, pick a date and confirm a booking without leaving the chat.</li>
+                <li><b>Ads to WhatsApp:</b> Meta Lead Ads and Google Ads leads get your welcome instantly. Click-to-WhatsApp chats are tagged with the ad that started them.</li>
+                <li><b>Shared team inbox</b> for WhatsApp and Instagram DMs. Assign chats, add notes, switch the AI off for any chat with one tap.</li>
+                <li><b>Connect in minutes</b> through Meta&rsquo;s own signup, and keep using the WhatsApp Business app on the same number.</li>
               </ul>
               <div className="kmod-proof">
-                <span className="kmod-proof-label">Attribution no native dashboard gives you</span>
-                <span className="kmod-proof-value">Per post: DMs triggered &rarr; leads created &rarr; bookings. Not likes.</span>
+                <span className="kmod-proof-label">Speed to lead</span>
+                <span className="kmod-proof-value">Every new lead gets a WhatsApp reply in seconds, day or night.</span>
               </div>
             </article>
 
             <article className="kmod kmod--wa fade-up">
               <header className="kmod-head">
                 <span className="kmod-icon kmod-icon--wa" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 0 0 1.683 5.535l-.999 3.648 3.805-.882zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
                 </span>
                 <div>
-                  <h3>WhatsApp</h3>
-                  <span className="kmod-role">Bottom of the funnel</span>
+                  <h3>Sell and bring back</h3>
+                  <span className="kmod-role">Campaigns, catalogs, reminders</span>
                 </div>
               </header>
-              <p className="kmod-pitch">The official WhatsApp Cloud API on your own business number. No third-party relay, no n8n or Zapier sitting in the middle.</p>
+              <p className="kmod-pitch">Reach opted-in customers, take orders inside the chat and follow up on schedule, so nobody has to remember to send anything.</p>
               <ul className="kmod-list">
-                <li><b>One-click connect</b> through Meta&rsquo;s own popup - Kredoo is a registered Meta Tech Provider, so no copying tokens between dashboards.</li>
-                <li><b>Real delivery tracking:</b> queued &rarr; sent &rarr; delivered &rarr; read &rarr; failed, driven by Meta&rsquo;s webhooks. &ldquo;Sent&rdquo; isn&rsquo;t treated as proof of anything.</li>
-                <li><b>Template builder</b> with a live phone preview, submitted for Meta approval from inside Kredoo.</li>
-                <li><b>Send-again waves</b> - follow a campaign with a second template to non-responders only, with full history kept.</li>
-                <li><b>AI agent</b> answers off-script from your knowledge base, then hands back to the flow or books the slot itself.</li>
-                <li><b>Compliance built in:</b> automatic STOP handling, 24-hour window enforcement, rate-limit backoff.</li>
+                <li><b>Broadcast campaigns</b> to thousands of opted-in contacts. Import from Excel or CSV, add images and buttons.</li>
+                <li><b>Sent, delivered, read and replied</b> tracked for every recipient. Retry the failures and move repliers straight into your pipeline.</li>
+                <li><b>Template manager:</b> create templates, submit them to Meta and track approval in one screen.</li>
+                <li><b>Catalogs and orders:</b> show products inside WhatsApp, take orders and send order updates automatically.</li>
+                <li><b>Reminders and follow-ups:</b> appointment reminders, payment nudges and follow-ups that go out on schedule.</li>
+                <li><b>Ad feedback:</b> tell Meta which chats became customers, so your ads find more like them.</li>
               </ul>
               <div className="kmod-proof">
-                <span className="kmod-proof-label">Spend you can actually audit</span>
-                <span className="kmod-proof-value">Estimated before you send. Actual cost recorded per message from Meta&rsquo;s own pricing.</span>
+                <span className="kmod-proof-label">No markup</span>
+                <span className="kmod-proof-value">Meta bills you directly for each message at its own rate. Kredoo never adds a margin.</span>
               </div>
             </article>
           </div>
 
           <div className="kmod-shared fade-up">
-            <h4>Both channels share one CRM underneath</h4>
+            <h4>One WhatsApp number, with a CRM built in</h4>
             <ul>
-              <li>One shared team inbox and a single lead timeline across both channels</li>
-              <li>Kanban pipeline with custom boards, stages, fields and per-rep assignment</li>
-              <li>Meta Lead Ads posting straight in, in real time</li>
-              <li>Booking links, white-label on your own domain</li>
-              <li>AI Voice Agent - calls leads, transcript lands on the record</li>
-              <li>REST API and webhooks out to n8n, Make, Slack or Sheets</li>
+              <li>Every chat becomes a lead with its full history</li>
+              <li>Pipeline stages, bookings and the ad that brought each customer</li>
+              <li>Instagram DMs and comment-to-DM in the same inbox</li>
+              <li>Ready-made flows for real estate, clinics, travel, salons, restaurants and more</li>
+              <li>Unlimited team members, automation flows and leads on one plan</li>
+              <li>REST API and webhooks to send messages and sync leads from your systems</li>
             </ul>
             <div className="kmod-cta">
               <a href="https://kredoo.in/signup" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Start free, 14 days &rarr;</a>
-              <Link to="/blog-kredoo" className="btn btn-ghost">Read the Story</Link>
+              <a href={KREDOO_DEMO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Try the live demo on WhatsApp</a>
             </div>
           </div>
         </div>

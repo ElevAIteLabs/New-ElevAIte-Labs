@@ -78,7 +78,7 @@ const isArticle = (route) => route.startsWith('/blog-');
 
 const llms = `# ${SITE_NAME}
 
-> ${SITE_NAME} (elevaitelabs.in) is an AI automation agency in Hyderabad, India. It builds AI workflow automations (n8n, Make), custom AI agents, WhatsApp automation, lead generation systems, and web and mobile apps, and makes Kredoo, a sales CRM for Indian teams that captures Meta and Google Ads leads and automates follow-ups.
+> ${SITE_NAME} (elevaitelabs.in) is an AI automation agency in Hyderabad, India. It builds AI workflow automations (n8n, Make), custom AI agents, WhatsApp automation, lead generation systems, and web and mobile apps, and makes Kredoo, a WhatsApp automation platform on the official WhatsApp Business API (AI agent, no-code flows, broadcast campaigns, catalogs, a shared team inbox and a built-in CRM) that replies to Meta and Google ad leads on WhatsApp in seconds.
 
 Contact: contact@elevaitelabs.in, +91-75699-54054. Serves businesses across India and international clients.
 
