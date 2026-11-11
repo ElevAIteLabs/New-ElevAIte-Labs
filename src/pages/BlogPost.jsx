@@ -114,7 +114,10 @@ const BlogPost = () => {
 
   const canonical = `${SITE_URL}/learn/${post.slug}`;
   const cover = postImageSrc(post.image);
-  const description = (post.excerpt || '').slice(0, 300);
+  // The standfirst is written for readers and often runs past 160
+  // characters; meta_description is the version written for the results page.
+  const description = ((post.meta_description || '').trim() || post.excerpt || '').slice(0, 300);
+  const metaTitle = (post.meta_title || '').trim() || `${post.title} | ${SITE_NAME}`;
   const metaLine = postMeta(post);
 
   const articleSchema = {
@@ -131,7 +134,7 @@ const BlogPost = () => {
 
   return (
     <>
-      <title data-seo="1">{`${post.title} | ${SITE_NAME}`}</title>
+      <title data-seo="1">{metaTitle}</title>
       <meta data-seo="1" name="description" content={description} />
       <link data-seo="1" rel="canonical" href={canonical} />
       {IS_PRERENDER && <meta data-seo="1" name="robots" content="index, follow, max-image-preview:large" />}

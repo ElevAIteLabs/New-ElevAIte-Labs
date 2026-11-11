@@ -26,7 +26,7 @@ export const ROUTE_META = {
     label: 'Home',
     title: 'AI Automation Agency in Hyderabad | ElevAIte Labs',
     description:
-      'ElevAIte Labs builds AI automations, custom AI agents, web and mobile apps for businesses in Hyderabad and across India. Save time, close more leads, scale faster.',
+      'ElevAIte Labs builds AI automations, custom AI agents, and web and mobile apps for businesses in Hyderabad and across India. Save time and close more leads.',
     changefreq: 'weekly',
     priority: '1.0',
   },
@@ -50,7 +50,7 @@ export const ROUTE_META = {
     label: 'Case Studies',
     title: 'Case Studies: n8n, WhatsApp & Workflow Automation',
     description:
-      'Real projects from ElevAIte Labs - WhatsApp automation, HubSpot lead engagement, OCR document automation, certification issuance, and custom web and mobile apps.',
+      'Real projects from ElevAIte Labs: WhatsApp automation, HubSpot lead follow-up, OCR document automation, certificate issuance, and web and mobile apps.',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -72,7 +72,7 @@ export const ROUTE_META = {
     label: 'AI Automation Hyderabad',
     title: 'AI Automation Company in Hyderabad | ElevAIte Labs',
     description:
-      'AI automation company in Hyderabad building n8n workflows, custom AI agents, WhatsApp and CRM automation, and document AI for businesses across India. See the projects behind each one.',
+      'AI automation company in Hyderabad building n8n workflows, custom AI agents, WhatsApp and CRM automation and document AI, with the real projects behind each.',
     changefreq: 'monthly',
     priority: '0.9',
   },
@@ -87,7 +87,7 @@ export const ROUTE_META = {
     label: 'International',
     title: 'AI Automation for US & International Teams | ElevAIte Labs',
     description:
-      'AI automation, custom agents and app development for teams in the US, UK, Canada and Australia. Fixed-fee scopes in USD, code in your accounts, and an overnight build cycle.',
+      'AI automation, custom agents and apps for teams in the US, UK, Canada and Australia. Fixed-fee scopes in USD, code in your accounts, overnight build cycle.',
     changefreq: 'monthly',
     priority: '0.9',
   },
@@ -101,7 +101,7 @@ export const ROUTE_META = {
     label: 'Web Development Hyderabad',
     title: 'Web Development Company in Hyderabad | ElevAIte Labs',
     description:
-      'Web development company in Hyderabad building custom web applications, e-commerce storefronts, learning platforms and APIs. React, TypeScript and Next.js, handed over in your accounts.',
+      'Web development company in Hyderabad building custom web apps, e-commerce stores, learning platforms and APIs in React and Next.js, handed over to you.',
     changefreq: 'monthly',
     priority: '0.9',
   },
@@ -109,7 +109,7 @@ export const ROUTE_META = {
     label: 'Mobile App Development Hyderabad',
     title: 'Mobile App Development Company in Hyderabad | ElevAIte Labs',
     description:
-      'Mobile app development company in Hyderabad building iOS and Android apps in React Native, with backends, store submission and code handed over in your own accounts.',
+      'Mobile app development company in Hyderabad building iOS and Android apps in React Native, with backends, store submission and code in your own accounts.',
     changefreq: 'monthly',
     priority: '0.9',
   },

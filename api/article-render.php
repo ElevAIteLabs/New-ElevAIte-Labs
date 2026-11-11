@@ -171,7 +171,8 @@ function render_article_page(array $post, $templatePath) {
     $title       = trim((string) ($post['meta_title'] ?? '')) !== ''
         ? $post['meta_title']
         : ($post['title'] . ' | ' . SITE_NAME);
-    $description = mb_substr(trim((string) ($post['excerpt'] ?? '')), 0, 300);
+    $metaDesc    = trim((string) ($post['meta_description'] ?? ''));
+    $description = mb_substr($metaDesc !== '' ? $metaDesc : trim((string) ($post['excerpt'] ?? '')), 0, 300);
 
     $image = trim((string) ($post['image'] ?? ''));
     if ($image === '') {
@@ -189,7 +190,7 @@ function render_article_page(array $post, $templatePath) {
         'description' => $description,
         'image' => [$cover],
         'datePublished' => $post['published_at'] ?: null,
-        'dateModified' => $post['updated_at'] ?: ($post['published_at'] ?: null),
+        'dateModified' => ($post['updated_at'] ?? null) ?: ($post['published_at'] ?: null),
         'author' => [
             '@type' => $post['author'] ? 'Person' : 'Organization',
             'name' => $post['author'] ?: SITE_NAME,

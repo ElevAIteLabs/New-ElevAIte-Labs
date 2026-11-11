@@ -253,6 +253,20 @@ const PostEditor = ({ value, onChange, onSubmit, onCancel, editing, saving, onUp
           </div>
 
           <div className="form-group">
+            <label htmlFor="pe-meta-description">
+              Meta description
+              <CounterHint value={post.meta_description || post.excerpt} min={120} max={160} />
+            </label>
+            <textarea
+              id="pe-meta-description"
+              rows={3}
+              value={post.meta_description || ''}
+              placeholder="Leave blank to use the excerpt"
+              onChange={(e) => set({ meta_description: e.target.value })}
+            />
+          </div>
+
+          <div className="form-group">
             <label htmlFor="pe-slug">URL</label>
             <input
               id="pe-slug"
