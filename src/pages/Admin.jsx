@@ -479,6 +479,17 @@ export default function Admin() {
 }
 
 /** Badge for a delivery outcome recorded against a lead. */
+// call_at is stored in UTC as "YYYY-MM-DD HH:MM:SS".
+const callTime = (utc, tz) => {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: tz,
+    }).format(new Date(`${utc.replace(' ', 'T')}Z`));
+  } catch {
+    return utc;
+  }
+};
+
 const StatusPill = ({ label, status, error }) => {
   const tone = status === 'sent' ? { bg: '#dcfce7', fg: '#166534' }
     : status === 'failed' ? { bg: '#fee2e2', fg: '#991b1b' }
@@ -571,6 +582,20 @@ const LeadsPanel = ({ leads, loading, onDelete }) => {
                 }}>{v}</span>
               ))}
             </div>
+
+            {lead.call_at && (
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '0 0 14px',
+                padding: '10px 14px', borderRadius: '12px', background: '#E3EFFC', color: '#1565C0', fontSize: '14px',
+              }}>
+                <strong>Call requested:</strong>
+                <span>{callTime(lead.call_at, 'Asia/Kolkata')} IST</span>
+                {lead.call_tz && lead.call_tz !== 'Asia/Kolkata' && (
+                  <span style={{ color: '#475569' }}>({callTime(lead.call_at, lead.call_tz)}, {lead.call_tz})</span>
+                )}
+                {lead.call_mail_status === 'failed' && <span style={{ color: '#b91c1c', fontWeight: 600 }}>Email failed</span>}
+              </div>
+            )}
 
             <p style={{ fontSize: '15px', lineHeight: 1.6, color: '#334155', whiteSpace: 'pre-wrap', margin: 0 }}>
               {lead.message}

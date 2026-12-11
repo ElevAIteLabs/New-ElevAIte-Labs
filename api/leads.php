@@ -18,7 +18,8 @@ try {
     if ($method === 'GET') {
         $stmt = $db->query(
             'SELECT id, name, email, phone, company, role, service, budget, message,
-                    mail_status, mail_error, webhook_status, webhook_error, created_at
+                    mail_status, mail_error, webhook_status, webhook_error, created_at,
+                    call_at, call_tz, call_region, call_mail_status
              FROM leads ORDER BY created_at DESC, id DESC LIMIT 500'
         );
         echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));

@@ -20,91 +20,56 @@ function mail_safe($value) {
 }
 
 /**
+ * The new-enquiry emails: a notification to the team and a confirmation to
+ * the person who filled in the form. $ctx carries what the page knew but the
+ * leads table does not store: region (global or india), tz and page.
+ *
  * @return array{ok: bool, error: ?string}
  */
-function send_lead_mail(array $lead) {
-    $config = ELEVAITE_CONFIG;
-    $smtp = $config['smtp'] ?? [];
-
+function send_lead_mail(array $lead, array $ctx = []) {
+    $smtp = ELEVAITE_CONFIG['smtp'] ?? [];
     if (empty($smtp['enabled'])) {
         return ['ok' => false, 'error' => 'SMTP is not enabled in config.php'];
     }
-
     $name = mail_safe($lead['name']);
     $email = mail_safe($lead['email']);
-
     // Reject anything that is not a valid address before it reaches a header.
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return ['ok' => false, 'error' => 'Invalid submitter email'];
     }
+    $lead['name'] = $name;
+    $lead['email'] = $email;
 
-    $rows = [
-        'Name'    => $lead['name'],
-        'Email'   => $lead['email'],
-        'Phone'   => $lead['phone'] ?: 'Not provided',
-        'Company' => $lead['company'] ?: 'Not provided',
-        'Role'    => $lead['role'],
-        'Service' => $lead['service'],
-        'Budget'  => $lead['budget'] ?: 'Not specified',
-    ];
-
-    $tableRows = '';
-    $plainRows = '';
-    foreach ($rows as $label => $value) {
-        $tableRows .= '<tr>'
-            . '<td style="padding:6px 14px 6px 0;color:#64748b;white-space:nowrap;">' . htmlspecialchars($label) . '</td>'
-            . '<td style="padding:6px 0;color:#0f172a;"><strong>' . htmlspecialchars((string) $value) . '</strong></td>'
-            . '</tr>';
-        // Plain-text clients would otherwise get the table cells run together.
-        $plainRows .= str_pad($label . ':', 10) . $value . "\n";
-    }
-
-    $messageHtml = nl2br(htmlspecialchars((string) $lead['message']));
-    $messagePlain = (string) $lead['message'];
-
-    $teamBody = "<div style=\"font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;color:#0f172a;\">"
-        . "<h2 style=\"margin:0 0 4px;font-size:20px;\">New enquiry from the website</h2>"
-        . "<p style=\"margin:0 0 20px;color:#64748b;font-size:14px;\">Lead #{$lead['id']}</p>"
-        . "<table style=\"border-collapse:collapse;font-size:15px;\">{$tableRows}</table>"
-        . "<h3 style=\"margin:24px 0 6px;font-size:15px;color:#64748b;font-weight:600;\">Project</h3>"
-        . "<div style=\"padding:14px 16px;background:#f8fafc;border-radius:10px;border-left:3px solid #1e88e5;\">{$messageHtml}</div>"
-        . "</div>";
-
-    // The confirmation repeats every field too, so the sender has a complete
-    // record of what they submitted rather than just their own message.
-    $clientBody = "<div style=\"font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.65;color:#0f172a;\">"
-        . "<p>Hi " . htmlspecialchars($name) . ",</p>"
-        . "<p>Thanks for getting in touch with ElevAIte Labs. We have your enquiry and one of us will reply within one business day.</p>"
-        . "<p>If your project is in scope we will send a 30-minute call invite. If it is not, we will tell you who would be a better fit.</p>"
-        . "<h3 style=\"margin:26px 0 8px;font-size:15px;color:#64748b;font-weight:600;\">What you sent</h3>"
-        . "<table style=\"border-collapse:collapse;font-size:15px;\">{$tableRows}</table>"
-        . "<h3 style=\"margin:22px 0 6px;font-size:15px;color:#64748b;font-weight:600;\">Your message</h3>"
-        . "<div style=\"padding:14px 16px;background:#f8fafc;border-radius:10px;border-left:3px solid #1e88e5;\">{$messageHtml}</div>"
-        . "<p style=\"margin-top:24px;\">- The ElevAIte Labs team<br>"
-        . "<span style=\"color:#64748b;font-size:14px;\">HITEC City, Hyderabad</span></p>"
-        . "</div>";
-
-    $errors = [];
+    require_once __DIR__ . '/mail-templates.php';
+    $team = email_team_enquiry($lead, $ctx);
+    $client = email_client_enquiry($lead, $ctx);
 
     // Two separate messages, so a failure to reach the submitter still gets
     // the lead in front of the team.
-    foreach ([
+    return smtp_deliver($smtp, [
         // Copies go on the team notification only. The submitter's
-        // confirmation deliberately has none - it would expose an internal
+        // confirmation deliberately has none: it would expose an internal
         // address to whoever filled in the form.
         ['to' => $smtp['notify'], 'toName' => 'ElevAIte Labs',
          'cc' => (array) ($smtp['notify_cc'] ?? []),
-         'subject' => "New enquiry: {$name}" . ($lead['company'] ? " ({$lead['company']})" : ''),
-         'body' => $teamBody,
-         'text' => "New enquiry from the website (lead #{$lead['id']})\n\n{$plainRows}\nProject:\n{$messagePlain}\n",
+         'subject' => $team['subject'], 'body' => $team['html'], 'text' => $team['text'],
          'replyTo' => $email, 'replyToName' => $name],
-
         ['to' => $email, 'toName' => $name,
-         'subject' => 'We received your enquiry - ElevAIte Labs',
-         'body' => $clientBody,
-         'text' => "Hi {$name},\n\nThanks for getting in touch with ElevAIte Labs. We have your enquiry and one of us will reply within one business day.\n\nWhat you sent\n{$plainRows}\nYour message:\n{$messagePlain}\n\n- The ElevAIte Labs team\nHITEC City, Hyderabad\n",
+         'subject' => $client['subject'], 'body' => $client['html'], 'text' => $client['text'],
          'replyTo' => $smtp['reply_to'], 'replyToName' => 'ElevAIte Labs'],
-    ] as $msg) {
+    ]);
+}
+
+/**
+ * Sends each message on its own connection, so one failing (a bad recipient,
+ * a timeout) never stops the others. Each message: to, toName, subject, body,
+ * text, and optionally cc, replyTo, replyToName.
+ *
+ * @return array{ok: bool, error: ?string}
+ */
+function smtp_deliver(array $smtp, array $messages) {
+    $errors = [];
+    foreach ($messages as $msg) {
         try {
             $mail = new PHPMailer(true);
             $mail->isSMTP();
@@ -146,4 +111,64 @@ function send_lead_mail(array $lead) {
     return $errors
         ? ['ok' => false, 'error' => implode(' | ', $errors)]
         : ['ok' => true, 'error' => null];
+}
+
+/**
+ * A visitor picked a call slot. The team gets the time in India time and in
+ * the visitor's zone, with a one-click Google Calendar invite; the visitor
+ * gets their time, calendar links and what happens next.
+ *
+ * @return array{ok: bool, error: ?string}
+ */
+function send_call_mail(array $lead, DateTimeImmutable $slotUtc, string $tz, string $region) {
+    $smtp = ELEVAITE_CONFIG['smtp'] ?? [];
+    if (empty($smtp['enabled'])) {
+        return ['ok' => false, 'error' => 'SMTP is not enabled in config.php'];
+    }
+    $name = mail_safe($lead['name']);
+    $email = mail_safe($lead['email']);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'error' => 'Invalid submitter email'];
+    }
+    $lead['name'] = $name;
+    $lead['email'] = $email;
+
+    require_once __DIR__ . '/mail-templates.php';
+    $call = ['slot' => $slotUtc, 'tz' => $tz, 'region' => $region, 'inviter' => $smtp['notify'] ?? ''];
+    $team = email_team_call($lead, $call);
+    $client = email_client_call($lead, $call);
+
+    return smtp_deliver($smtp, [
+        ['to' => $smtp['notify'], 'toName' => 'ElevAIte Labs',
+         'cc' => (array) ($smtp['notify_cc'] ?? []),
+         'subject' => $team['subject'], 'body' => $team['html'], 'text' => $team['text'],
+         'replyTo' => $email, 'replyToName' => $name],
+        ['to' => $email, 'toName' => $name,
+         'subject' => $client['subject'], 'body' => $client['html'], 'text' => $client['text'],
+         'replyTo' => $smtp['reply_to'], 'replyToName' => 'ElevAIte Labs'],
+    ]);
+}
+
+/* ---------------------------------------------------------------------- *
+ * Booking links. An email to a client carries a link back to the call
+ * picker and to a calendar file for their slot. The token is an HMAC of the
+ * lead id and email, so it cannot be guessed from the id alone, and nothing
+ * new is stored.
+ * ---------------------------------------------------------------------- */
+
+function booking_secret(): string {
+    $cfg = ELEVAITE_CONFIG;
+    if (!empty($cfg['booking_secret'])) return (string) $cfg['booking_secret'];
+    // Derived from secrets that already live only in config.php, so the
+    // links work without a config change. Setting booking_secret (or
+    // changing those passwords) invalidates links already sent.
+    return hash('sha256', 'elevaite-booking-v1|' . ($cfg['db']['password'] ?? '') . '|' . ($cfg['db']['name'] ?? ''));
+}
+
+function booking_token(int $id, string $email): string {
+    return substr(hash_hmac('sha256', $id . '|' . strtolower(trim($email)), booking_secret()), 0, 32);
+}
+
+function booking_token_ok(int $id, string $email, string $token): bool {
+    return $token !== '' && hash_equals(booking_token($id, $email), $token);
 }
